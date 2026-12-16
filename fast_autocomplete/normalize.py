@@ -5,8 +5,6 @@ from fast_autocomplete.lfucache import LFUCache
 NORMALIZED_CACHE_SIZE = 2048
 MAX_WORD_LENGTH = 40
 
-_normalized_lfu_cache = LFUCache(NORMALIZED_CACHE_SIZE)
-
 
 class Normalizer:
 
@@ -28,6 +26,7 @@ class Normalizer:
             self.valid_chars_for_node_name = valid_chars_for_node_name
         else:
             self.valid_chars_for_node_name = self._get_valid_chars_for_node_name()
+        self._lfu_cache = LFUCache(NORMALIZED_CACHE_SIZE)
 
     def _get_valid_chars_for_node_name(self):
         return {' ', '-', ':', '_'} | self.valid_chars_for_string | self.valid_chars_for_integer
@@ -36,11 +35,12 @@ class Normalizer:
         if name is None:
             return ''
         name = name[:MAX_WORD_LENGTH]
-        key = name if extra_chars is None else f"{name}{extra_chars}"
-        result = _normalized_lfu_cache.get(key)
+        extra_key = frozenset(extra_chars) if extra_chars else None
+        key = (name, extra_key)
+        result = self._lfu_cache.get(key)
         if result == -1:
             result = self._get_normalized_node_name(name, extra_chars=extra_chars)
-            _normalized_lfu_cache.set(key, result)
+            self._lfu_cache.set(key, result)
         return result
 
     def _remove_invalid_chars(self, x):
