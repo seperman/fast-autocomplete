@@ -1,6 +1,8 @@
 import os
+
 import pytest
-from fast_autocomplete import autocomplete_factory, AutoComplete
+
+from fast_autocomplete import AutoComplete, autocomplete_factory
 from fast_autocomplete.loader import WordValue
 
 current_dir = os.path.dirname(os.path.abspath(__file__))

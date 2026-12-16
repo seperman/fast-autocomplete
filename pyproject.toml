@@ -7,7 +7,7 @@ name = "fast-autocomplete"
 version = "0.10.0"
 description = "Fast Autocomplete using Directed Word Graph"
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.11"
 license = "MIT"
 authors = [
     { name = "Sep Dehpour", email = "sep@zepworks.com" }
@@ -16,28 +16,69 @@ classifiers = [
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Topic :: Software Development",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
-    "Development Status :: 4 - Beta",
+    "Programming Language :: Python :: 3.15",
+    "Development Status :: 5 - Production/Stable",
+    "License :: OSI Approved :: MIT License"
 ]
-dependencies = [
-  "deepdiff"
-]
+dependencies = []
 
 [project.optional-dependencies]
-levenshtein = ["python-Levenshtein>=0.12.2"]
+levenshtein = ["Levenshtein>=0.27.6"]
 pylev = ["pylev>=1.4.0"]
 
 [project.urls]
 Homepage = "https://github.com/seperman/fast-autocomplete"
+
+[dependency-groups]
+dev = [
+    # The package needs a Levenshtein backend to import, so tests use the fast one.
+    "Levenshtein>=0.27.6",
+    "bump-my-version>=1.8.8",
+    "deepdiff>=9.3.0",
+    "pygraphviz>=2.0.4",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.7",
+]
 
 [tool.hatch.build.targets.sdist]
 exclude = ["tests", "docs"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["fast_autocomplete"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+# Ruff's default rule set, except the executable-bit check: some checkouts
+# (shared folders with ACLs) mark every file executable even though git
+# stores them as 644.
+ignore = ["EXE002"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["fast_autocomplete"]
+
+[tool.bumpversion]
+current_version = "0.10.0"
+commit = true
+tag = true
+tag_name = "{new_version}"
+
+[[tool.bumpversion.files]]
+filename = "pyproject.toml"
+search = '^version = "{current_version}"'
+replace = 'version = "{new_version}"'
+regex = true
+
+[[tool.bumpversion.files]]
+filename = "README.md"
+search = "# Fast Autocomplete {current_version}"
+replace = "# Fast Autocomplete {new_version}"

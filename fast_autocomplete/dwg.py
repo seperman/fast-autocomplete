@@ -1,10 +1,8 @@
-from collections import (
-    defaultdict,
-    deque
-)
-from itertools import islice
+from collections import defaultdict, deque
 from enum import Enum
+from itertools import islice
 from threading import Lock
+
 from fast_autocomplete.lfucache import LFUCache
 from fast_autocomplete.misc import _extend_and_repeat
 from fast_autocomplete.normalize import Normalizer
@@ -137,7 +135,7 @@ class AutoComplete:
             try:
                 value = value.copy()
             # data must be named tuple
-            except Exception:
+            except AttributeError:
                 new_value = value._asdict()
                 new_value[ORIGINAL_KEY] = key
                 value = type(value)(**new_value)
@@ -177,7 +175,6 @@ class AutoComplete:
         """
         Once word is inserted, run this.
         """
-        pass
 
     def insert_word_branch(self, word, leaf_node=None, add_word=True, original_key=None, count=0):
         """
@@ -229,7 +226,7 @@ class AutoComplete:
 
     def _find_and_sort(self, word, max_cost, size):
         output_keys_set = set()
-        results, find_steps = self._find(word, max_cost, size)
+        results, _find_steps = self._find(word, max_cost, size)
         results_keys = list(results.keys())
         results_keys.sort()
         for key in results_keys:
@@ -353,7 +350,7 @@ class AutoComplete:
                             results[fuzzy_min_distance].append(matched_words + [_word] + _rest_of_matched_word)
                     else:
                         results[fuzzy_min_distance].append(matched_words + [_word])
-                        _matched_prefix_of_last_word_b, not_used_rest_of_word, fuzzy_new_node, _matched_words_b = self._prefix_autofill(word=_word)
+                        _matched_prefix_of_last_word_b, _not_used_rest_of_word, fuzzy_new_node, _matched_words_b = self._prefix_autofill(word=_word)
                         if self._is_stop_word_condition(matched_words=_matched_words_b, matched_prefix_of_last_word=_matched_prefix_of_last_word_b):
                             break
                         self._add_descendants_words_to_results(node=fuzzy_new_node, size=size, matched_words=matched_words, results=results, distance=fuzzy_min_distance)
@@ -408,11 +405,13 @@ class AutoComplete:
             if node.value.startswith(last_matched_word):
                 matched_words.pop()
         value = node.value
-        if self.PREFIX_AUTOFILL_PART_CONDITION_SUFFIX:
-            if self._node_word_info_matches_condition(node, self.prefix_autofill_part_condition):
-                matched_condition_in_branch = True
-                if matched_condition_ever and matched_prefix_of_last_word:
-                    value = f"{matched_prefix_of_last_word}{self.PREFIX_AUTOFILL_PART_CONDITION_SUFFIX}"
+        if (
+            self.PREFIX_AUTOFILL_PART_CONDITION_SUFFIX
+            and self._node_word_info_matches_condition(node, self.prefix_autofill_part_condition)
+        ):
+            matched_condition_in_branch = True
+            if matched_condition_ever and matched_prefix_of_last_word:
+                value = f"{matched_prefix_of_last_word}{self.PREFIX_AUTOFILL_PART_CONDITION_SUFFIX}"
         matched_words.append(value)
         return matched_words, matched_condition_in_branch
 
@@ -486,7 +485,7 @@ class AutoComplete:
         """
         new_tokens = []
 
-        matched_prefix_of_last_word, rest_of_word, node, matched_words_part, matched_condition_ever, matched_condition_in_branch = self._prefix_autofill_part(word=word)
+        _matched_prefix_of_last_word, rest_of_word, node, _matched_words_part, _matched_condition_ever, _matched_condition_in_branch = self._prefix_autofill_part(word=word)
         if not rest_of_word and self._node_word_info_matches_condition(node, condition):
             found_nodes_gen = node.get_descendants_nodes(size, insert_count=self.SHOULD_INCLUDE_COUNT)
             for node in found_nodes_gen:
@@ -499,7 +498,7 @@ class AutoComplete:
         Update the count attribute of a node in the dwg. This only affects the autocomplete
         object and not the original count of the node in the data that was fed into fast_autocomplete.
         """
-        matched_prefix_of_last_word, rest_of_word, node, matched_words_part, matched_condition_ever, matched_condition_in_branch = self._prefix_autofill_part(word=word)
+        _matched_prefix_of_last_word, _rest_of_word, node, _matched_words_part, _matched_condition_ever, _matched_condition_in_branch = self._prefix_autofill_part(word=word)
         if node:
             if offset:
                 with self._lock:
@@ -522,7 +521,7 @@ class _DawgNode:
     set of words.
     """
 
-    __slots__ = ("word", "original_key", "children", "count")
+    __slots__ = ("children", "count", "original_key", "word")
 
     def __init__(self):
         self.word = None
@@ -605,4 +604,4 @@ class _DawgNode:
         else:
             found_nodes = islice(found_nodes_gen, size)
 
-        return map(lambda word: word.value, found_nodes)
+        return (word.value for word in found_nodes)

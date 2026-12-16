@@ -1,6 +1,6 @@
 import string
-from fast_autocomplete.lfucache import LFUCache
 
+from fast_autocomplete.lfucache import LFUCache
 
 NORMALIZED_CACHE_SIZE = 2048
 MAX_WORD_LENGTH = 40

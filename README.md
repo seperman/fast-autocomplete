@@ -1,4 +1,4 @@
-# Fast Autocomplete 0.9.0
+# Fast Autocomplete 0.10.0
 
 [zepworks.com](https://zepworks.com)
 
@@ -41,9 +41,11 @@ And return Autocomplete results as you type.
 
 # Install
 
-`pip install fast-autocomplete`
+`pip install fast-autocomplete[levenshtein]`
 
-**Note: Fast Autocomplete only works with Python 3.6 and newer.**
+Fast Autocomplete needs a Levenshtein edit distance backend. The `levenshtein` extra installs the fast C implementation. If you prefer a pure Python one, use `pip install fast-autocomplete[pylev]` instead.
+
+**Note: Fast Autocomplete only works with Python 3.11 and newer.**
 
 Are you still on Python 2? TIME TO UPGRADE.
 
@@ -486,22 +488,22 @@ demo(autocomplete, max_cost=3, size=5)
 # Develop
 
 1. Clone the repo
-2. Make a virtualenv with Python 3.6 or newer
-3. `pip install -r requirements-dev.txt`
+2. Install [uv](https://docs.astral.sh/uv/)
+3. `uv sync` (creates a virtualenv with Python 3.11 or newer and installs the dev dependencies from `pyproject.toml`)
 
 ## Run tests
 
-`pytest`
+`uv run pytest`
 
 We try to maintain high standard in code coverage. Currently the `dwg` module's coverage is around 99%!
 
 ## Releases
 
-We use bump2version to bump and tag releases.
+We use bump-my-version to bump and tag releases.
 
 ```bash
 git checkout master && git pull
-bump2version {patch|minor|major}
+uv run bump-my-version bump {patch|minor|major}
 git push && git push --tags
 ```
 

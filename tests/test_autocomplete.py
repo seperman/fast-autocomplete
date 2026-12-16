@@ -1,15 +1,15 @@
 import csv
 import json
 import os
-import pytest
 import string
 from pprint import pprint
 from typing import NamedTuple
 
-from fast_autocomplete.misc import read_csv_gen
+import pytest
+
 from fast_autocomplete import AutoComplete, DrawGraphMixin
 from fast_autocomplete.dwg import FindStep
-
+from fast_autocomplete.misc import read_csv_gen
 
 current_dir = os.path.dirname(os.path.abspath(__file__))
 
@@ -51,7 +51,7 @@ def get_words(path):
         make = line['make'].lower()
         model = line['model'].lower()
         if make != model:
-            local_words = [model, '{} {}'.format(make, model)]
+            local_words = [model, f'{make} {model}']
             while local_words:
                 word = local_words.pop()
                 if word not in words:
@@ -428,7 +428,7 @@ class TestPrefixAndDescendants:
     ])
     def test_get_descendants_nodes(self, word, expected_results):
         auto_complete = AutoComplete(words=WIKIPEDIA_WORDS, synonyms=SYNONYMS)
-        matched_prefix_of_last_word, rest_of_word, node, matched_words = auto_complete._prefix_autofill(word)
+        _matched_prefix_of_last_word, _rest_of_word, node, _matched_words = auto_complete._prefix_autofill(word)
         size = 2
         found_words_gen = node.get_descendants_nodes(size=size)
         found_words = [_node.word for _node in found_words_gen][:size + 1]

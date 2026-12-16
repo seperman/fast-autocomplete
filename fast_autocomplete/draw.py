@@ -1,4 +1,5 @@
 import collections
+from typing import ClassVar
 
 
 class DrawGraphMixin:
@@ -6,7 +7,7 @@ class DrawGraphMixin:
     DRAW_POPULATION_ANIMATION = False
     DRAW_POPULATION_ANIMATION_PATH = ''
     DRAW_POPULATION_ANIMATION_FILENO_PADDING = 6
-    SHOW_OBJ_IDS_OF_WORDS = {}
+    SHOW_OBJ_IDS_OF_WORDS: ClassVar[dict] = {}
 
     def draw_graph(self, file_path, starting_word=None, agraph_kwargs=None, prog='dot'):
         """
@@ -32,7 +33,7 @@ class DrawGraphMixin:
         edges = set()
         que = collections.deque()
         if starting_word:
-            matched_prefix_of_last_word, rest_of_word, new_node, matched_words = self._prefix_autofill(word=starting_word)
+            _matched_prefix_of_last_word, _rest_of_word, new_node, matched_words = self._prefix_autofill(word=starting_word)
             try:
                 matched_word = matched_words[-1]
             except IndexError:

@@ -1,11 +1,12 @@
+import csv
 import io
 import os
-import csv
 import sys
+
 try:
-    import termios
     import fcntl
-except Exception:
+    import termios
+except ImportError:
     termios = fcntl = None
 
 
