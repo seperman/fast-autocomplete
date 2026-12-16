@@ -24,7 +24,7 @@ jobs:
     - name: Install c dependencies
       run: sudo apt-get install -y graphviz
     - name: Install dependencies
-      run: uv sync
+      run: uv sync --locked
     - name: Lint with ruff
       run: uv run ruff check --output-format=github
     - name: Test with pytest
