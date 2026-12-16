@@ -28,13 +28,7 @@ jobs:
     - name: Lint with ruff
       run: uv run ruff check --output-format=github
     - name: Test with pytest
-      run: |
-        uv run pytest --cov-report=xml --cov=fast_autocomplete tests/
-    - name: Upload coverage to Codecov
-      uses: codecov/codecov-action@v7
+      run: uv run pytest --cov=fast_autocomplete
+    - name: Coverage summary
       if: matrix.python-version == '3.14'
-      with:
-        files: ./coverage.xml
-        env_vars: OS,PYTHON
-        fail_ci_if_error: true
-        token: ${{ secrets.CODECOV_TOKEN }}
+      run: uv run coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
