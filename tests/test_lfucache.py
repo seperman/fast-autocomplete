@@ -1,7 +1,9 @@
-import random
-import pytest
 import concurrent.futures
+import random
+
+import pytest
 from deepdiff import DeepDiff
+
 from fast_autocomplete.lfucache import LFUCache
 
 

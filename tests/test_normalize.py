@@ -1,4 +1,5 @@
 import pytest
+
 from fast_autocomplete.normalize import Normalizer
 
 normalizer = Normalizer()

@@ -55,8 +55,10 @@ packages = ["fast_autocomplete"]
 line-length = 120
 
 [tool.ruff.lint]
-# pycodestyle errors and pyflakes: the checks flake8 used to run.
-select = ["E4", "E7", "E9", "F"]
+# Ruff's default rule set, except the executable-bit check: some checkouts
+# (shared folders with ACLs) mark every file executable even though git
+# stores them as 644.
+ignore = ["EXE002"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,5 +1,6 @@
 import sys
 from pprint import pprint
+
 from fast_autocomplete.misc import read_single_keypress, termios
 
 
@@ -35,4 +36,4 @@ def demo(running_modules, max_cost, size):
         for module_name, module in running_modules.items():
             results[module_name] = module.search(word=joined, max_cost=max_cost, size=size)
         pprint(results)
-        print('')
+        print()

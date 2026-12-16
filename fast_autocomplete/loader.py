@@ -1,13 +1,19 @@
-import os
+# Keep annotations unevaluated: StrictRedis is None when redis isn't installed,
+# and Python < 3.14 would evaluate `StrictRedis | None` at import time.
+from __future__ import annotations
+
 import gzip
 import json
 import logging
+import os
+
 try:
     from redis import StrictRedis
 except ImportError:
     StrictRedis = None
 
-from typing import Any, Dict, List, NamedTuple, Optional
+from typing import Any, NamedTuple
+
 from fast_autocomplete import AutoComplete
 
 
@@ -16,7 +22,7 @@ def read_local_dump(filepath: str):
         return the_file.read()
 
 
-def _simple_compress(item: str, hash_to_val: Dict[int, str]) -> str:
+def _simple_compress(item: str, hash_to_val: dict[int, str]) -> str:
     item_hash = hash(item)
     if item_hash in hash_to_val:
         item = hash_to_val[item_hash]
@@ -29,9 +35,9 @@ class WordValue(NamedTuple):
     context: Any
     display: Any
     count: int = 0
-    original_key: 'WordValue' = None
+    original_key: WordValue = None
 
-    def get(self, key: str, default: Optional[str] = None) -> str:
+    def get(self, key: str, default: str | None = None) -> str:
         result = getattr(self, key)
         if result is None:
             result = default
@@ -59,9 +65,9 @@ def get_all_content(content_files, redis_client=None, redis_key_prefix=None, log
 
 
 def get_data(filepath: str, compress: bool = False,
-             redis_client: Optional[StrictRedis] = None,
-             redis_key_prefix: Optional[str] = None,
-             logger: Optional[logging.RootLogger] = None) -> Dict[str, List[str]]:
+             redis_client: StrictRedis | None = None,
+             redis_key_prefix: str | None = None,
+             logger: logging.RootLogger | None = None) -> dict[str, list[str]]:
     data_json = None
     filename = os.path.basename(filepath)
     if redis_client and redis_key_prefix:
@@ -85,7 +91,7 @@ def get_data(filepath: str, compress: bool = False,
         for word, value in data.items():
             context, display, count = value
             display = _simple_compress(item=display, hash_to_val=hash_to_val)
-            for key, val in context.items():
+            for key in context:
                 context[key] = _simple_compress(
                     item=context[key], hash_to_val=hash_to_val
                 )
@@ -98,7 +104,7 @@ def populate_redis(content_files, redis_client, redis_cache_prefix):
     """
     Populate Redis with data based on the local files
     """
-    for key, info in content_files.items():
+    for info in content_files.values():
         filename = os.path.basename(info['filepath'])
         redis_key = redis_cache_prefix.format(filename)
         data = read_local_dump(info['filepath'])

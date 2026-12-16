@@ -1,4 +1,5 @@
 import pytest
+
 from fast_autocomplete.misc import _extend_and_repeat
 
 
