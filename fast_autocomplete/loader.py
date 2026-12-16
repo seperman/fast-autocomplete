@@ -7,7 +7,7 @@ try:
 except ImportError:
     StrictRedis = None
 
-from typing import Any, Dict, List, NamedTuple, Optional, Set, Tuple, Union
+from typing import Any, Dict, List, NamedTuple, Optional
 from fast_autocomplete import AutoComplete
 
 

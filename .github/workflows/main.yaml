@@ -25,10 +25,8 @@ jobs:
       run: sudo apt-get install -y graphviz
     - name: Install dependencies
       run: uv sync
-    - name: Lint with flake8
-      run: |
-        # stop the build if there are Python syntax errors or undefined names
-        uv run flake8 fast_autocomplete --count --select=E9,F63,F7,F82 --show-source --statistics
+    - name: Lint with ruff
+      run: uv run ruff check --output-format=github
     - name: Test with pytest
       run: |
         uv run pytest --cov-report=xml --cov=fast_autocomplete tests/

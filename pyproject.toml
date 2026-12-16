@@ -39,10 +39,10 @@ dev = [
     "Levenshtein>=0.27.6",
     "bump-my-version>=1.8.8",
     "deepdiff>=9.3.0",
-    "flake8>=7.5.0",
     "pygraphviz>=2.0.4",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
+    "ruff>=0.17.7",
 ]
 
 [tool.hatch.build.targets.sdist]
@@ -50,6 +50,13 @@ exclude = ["tests", "docs"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["fast_autocomplete"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+# pycodestyle errors and pyflakes: the checks flake8 used to run.
+select = ["E4", "E7", "E9", "F"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
