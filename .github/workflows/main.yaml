@@ -32,3 +32,19 @@ jobs:
     - name: Coverage summary
       if: matrix.python-version == '3.14'
       run: uv run coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+
+  # The one check branch protection should require: its name stays the same
+  # when the Python versions in the matrix change.
+  tests-pass:
+    needs: build
+    # Run even when a build job fails: a skipped job counts as passing for a
+    # required check.
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+    - name: Check that every build job passed
+      env:
+        BUILD_RESULT: ${{ needs.build.result }}
+      run: |
+        echo "build result: $BUILD_RESULT"
+        test "$BUILD_RESULT" = "success"
